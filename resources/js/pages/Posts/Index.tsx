@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useEchoPublic } from '@laravel/echo-react';
 import { useState } from 'react';
 
+import PageHeader from '../../components/PageHeader';
 import AppLayout from '../../layouts/AppLayout';
 
 interface Post {
@@ -35,43 +36,45 @@ export default function Index({ posts }: Props) {
 
     return (
         <AppLayout>
-            <div className="mb-6 flex items-end justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Posts</h1>
-                    <p className="mt-1 text-sm text-zinc-600">
-                        CRUD demo with queues, events, and WebSocket broadcasts. Page props refresh via Inertia live
-                        props when Reverb is running.
-                    </p>
-                </div>
-                <Link
-                    href="/posts/create"
-                    className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white hover:bg-zinc-800"
-                >
-                    New post
-                </Link>
-            </div>
+            <PageHeader
+                title="Posts"
+                description="CRUD demo with queues, events, and WebSocket broadcasts. Live props refresh when Reverb is running."
+                action={
+                    <Link href="/posts/create" className="btn-primary">
+                        New post
+                    </Link>
+                }
+            />
 
-            {notice ? (
-                <p className="mb-4 rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
-                    {notice}
-                </p>
-            ) : null}
+            {notice ? <p className="notice-live mb-5">{notice}</p> : null}
 
             {posts.length === 0 ? (
-                <p className="text-sm text-zinc-600">No posts yet. Create one to exercise the stack.</p>
+                <p className="panel px-4 py-8 text-center text-sm text-[var(--color-muted)]">
+                    No posts yet.{' '}
+                    <Link href="/posts/create" className="font-medium text-[var(--color-accent)] hover:underline">
+                        Create one
+                    </Link>{' '}
+                    to exercise the stack.
+                </p>
             ) : (
-                <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 bg-white">
+                <ul className="panel divide-y divide-[var(--color-line)] overflow-hidden">
                     {posts.map((post) => (
-                        <li key={post.id} className="flex items-center justify-between gap-4 px-4 py-3">
+                        <li key={post.id} className="flex items-center justify-between gap-4 px-4 py-3.5 transition-colors hover:bg-white/70">
                             <div>
-                                <Link href={`/posts/${post.id}`} className="font-medium text-zinc-900 hover:underline">
+                                <Link
+                                    href={`/posts/${post.id}`}
+                                    className="font-medium text-[var(--color-ink)] hover:text-[var(--color-accent)]"
+                                >
                                     {post.title}
                                 </Link>
-                                <p className="text-xs text-zinc-500">
+                                <p className="mt-0.5 text-xs text-[var(--color-muted)]">
                                     {post.processed_at ? 'Processed by queue' : 'Pending queue processing'}
                                 </p>
                             </div>
-                            <Link href={`/posts/${post.id}/edit`} className="text-sm text-zinc-600 hover:text-zinc-900">
+                            <Link
+                                href={`/posts/${post.id}/edit`}
+                                className="text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                            >
                                 Edit
                             </Link>
                         </li>
@@ -79,7 +82,9 @@ export default function Index({ posts }: Props) {
                 </ul>
             )}
 
-            <p className="mt-6 text-xs text-zinc-400">Inertia component: {String(page.component)}</p>
+            <p className="mt-6 font-mono text-[0.7rem] tracking-wide text-[var(--color-muted)]/70">
+                inertia · {String(page.component)}
+            </p>
         </AppLayout>
     );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import PageHeader from '../../components/PageHeader';
 import AppLayout from '../../layouts/AppLayout';
 
 interface Props {
@@ -15,42 +16,40 @@ export default function Ssr({ ssrEnabled, ssrURL, marker, renderedAt }: Props) {
 
     useEffect(() => {
         setHydratedAt(new Date().toISOString());
-        const present = document.documentElement.innerHTML.includes(marker);
-        setMarkerInInitialHtml(present);
+        setMarkerInInitialHtml(document.documentElement.innerHTML.includes(marker));
     }, [marker]);
 
     return (
         <AppLayout>
-            <div className="mb-6">
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Inertia SSR demo</h1>
-                <p className="mt-1 text-sm text-zinc-600">
-                    This page ships a unique marker from Go. With SSR on, that marker appears in View Source before
-                    JavaScript runs.
-                </p>
-            </div>
+            <PageHeader
+                title="Inertia SSR"
+                description="This page ships a unique marker from Go. With SSR on, that marker appears in View Source before JavaScript runs."
+            />
 
-            <dl className="space-y-3 rounded-md border border-zinc-200 bg-white px-4 py-4 text-sm">
+            <dl className="panel grid gap-4 px-5 py-5 text-sm sm:grid-cols-2">
                 <div>
-                    <dt className="font-medium text-zinc-700">INERTIA_SSR</dt>
-                    <dd className={ssrEnabled ? 'text-emerald-700' : 'text-amber-700'}>
+                    <dt className="text-xs font-medium tracking-wide text-[var(--color-muted)] uppercase">INERTIA_SSR</dt>
+                    <dd className={`mt-1 font-medium ${ssrEnabled ? 'text-emerald-700' : 'text-amber-700'}`}>
                         {ssrEnabled ? 'enabled' : 'disabled (CSR only)'}
                     </dd>
                 </div>
                 <div>
-                    <dt className="font-medium text-zinc-700">SSR URL</dt>
-                    <dd className="font-mono text-xs text-zinc-600">{ssrURL}</dd>
+                    <dt className="text-xs font-medium tracking-wide text-[var(--color-muted)] uppercase">SSR URL</dt>
+                    <dd className="mt-1 font-mono text-xs text-[var(--color-muted)]">{ssrURL}</dd>
                 </div>
                 <div>
-                    <dt className="font-medium text-zinc-700">Server renderedAt</dt>
-                    <dd className="font-mono text-xs text-zinc-600">{renderedAt}</dd>
+                    <dt className="text-xs font-medium tracking-wide text-[var(--color-muted)] uppercase">Server renderedAt</dt>
+                    <dd className="mt-1 font-mono text-xs text-[var(--color-muted)]">{renderedAt}</dd>
                 </div>
                 <div>
-                    <dt className="font-medium text-zinc-700">Client hydratedAt</dt>
-                    <dd className="font-mono text-xs text-zinc-600">{hydratedAt ?? 'hydrating…'}</dd>
+                    <dt className="text-xs font-medium tracking-wide text-[var(--color-muted)] uppercase">Client hydratedAt</dt>
+                    <dd className="mt-1 font-mono text-xs text-[var(--color-muted)]">{hydratedAt ?? 'hydrating…'}</dd>
                 </div>
-                <div>
-                    <dt className="font-medium text-zinc-700">Marker in document HTML</dt>
-                    <dd>
+                <div className="sm:col-span-2">
+                    <dt className="text-xs font-medium tracking-wide text-[var(--color-muted)] uppercase">
+                        Marker in document HTML
+                    </dt>
+                    <dd className="mt-1">
                         {markerInInitialHtml === null
                             ? 'checking…'
                             : markerInInitialHtml
@@ -63,25 +62,23 @@ export default function Ssr({ ssrEnabled, ssrURL, marker, renderedAt }: Props) {
             <p
                 id="ssr-demo-marker"
                 data-ssr-marker={marker}
-                className="mt-4 rounded-md border border-dashed border-zinc-300 bg-zinc-100 px-3 py-2 font-mono text-xs text-zinc-800"
+                className="mt-4 rounded-xl border border-dashed border-[var(--color-line)] bg-white/60 px-4 py-3 font-mono text-xs text-[var(--color-ink)]"
             >
                 {marker}
             </p>
 
-            <div className="mt-6 space-y-2 text-sm text-zinc-600">
-                <p className="font-medium text-zinc-800">How to verify</p>
-                <ol className="list-decimal space-y-1 pl-5">
+            <div className="mt-8 text-sm text-[var(--color-muted)]">
+                <p className="font-medium text-[var(--color-ink)]">How to verify</p>
+                <ol className="mt-2 list-decimal space-y-1.5 pl-5">
                     <li>
-                        Set <code className="rounded bg-zinc-200 px-1">INERTIA_SSR=true</code> in <code>.env</code>.
+                        Set <code className="rounded bg-black/5 px-1.5 py-0.5">INERTIA_SSR=true</code> in{' '}
+                        <code className="rounded bg-black/5 px-1.5 py-0.5">.env</code>.
                     </li>
                     <li>
-                        Run <code className="rounded bg-zinc-200 px-1">npm run build:ssr</code> then{' '}
-                        <code className="rounded bg-zinc-200 px-1">npm run ssr</code>.
+                        Run <code className="rounded bg-black/5 px-1.5 py-0.5">npm run build:ssr</code> then{' '}
+                        <code className="rounded bg-black/5 px-1.5 py-0.5">npm run ssr</code>.
                     </li>
-                    <li>
-                        Hard-refresh this page and View Source — search for the marker above inside the HTML body (not
-                        only the JSON payload).
-                    </li>
+                    <li>Hard-refresh and View Source — search for the marker in the HTML body.</li>
                 </ol>
             </div>
         </AppLayout>

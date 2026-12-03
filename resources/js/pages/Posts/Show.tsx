@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import PageHeader from '../../components/PageHeader';
 import AppLayout from '../../layouts/AppLayout';
 
 interface Post {
@@ -18,41 +19,46 @@ interface Props {
 export default function Show({ post }: Props) {
     return (
         <AppLayout>
-            <div className="mb-6 flex items-start justify-between gap-4">
-                <div>
-                    <p className="text-sm text-zinc-500">
-                        <Link href="/posts" className="hover:underline">
-                            Posts
-                        </Link>
-                        <span className="mx-2">/</span>
-                        #{post.id}
-                    </p>
-                    <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">{post.title}</h1>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                    <Link href={`/posts/${post.id}/edit`} className="text-zinc-600 hover:text-zinc-900">
-                        Edit
-                    </Link>
-                    <Form action={`/posts/${post.id}`} method="delete">
-                        {({ processing }) => (
-                            <button type="submit" disabled={processing} className="text-red-700 hover:underline">
-                                Delete
-                            </button>
-                        )}
-                    </Form>
-                </div>
-            </div>
+            <p className="mb-2 text-sm text-[var(--color-muted)]">
+                <Link href="/posts" className="hover:text-[var(--color-ink)]">
+                    Posts
+                </Link>
+                <span className="mx-2 opacity-50">/</span>
+                #{post.id}
+            </p>
 
-            <article className="rounded-md border border-zinc-200 bg-white px-4 py-5">
-                <p className="whitespace-pre-wrap text-zinc-700">{post.body}</p>
-                <dl className="mt-6 grid gap-2 text-xs text-zinc-500 sm:grid-cols-2">
+            <PageHeader
+                title={post.title}
+                action={
+                    <div className="flex items-center gap-4 text-sm">
+                        <Link href={`/posts/${post.id}/edit`} className="text-[var(--color-muted)] hover:text-[var(--color-ink)]">
+                            Edit
+                        </Link>
+                        <Form action={`/posts/${post.id}`} method="delete">
+                            {({ processing }) => (
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="text-[var(--color-accent)] hover:underline disabled:opacity-50"
+                                >
+                                    Delete
+                                </button>
+                            )}
+                        </Form>
+                    </div>
+                }
+            />
+
+            <article className="panel px-5 py-6">
+                <p className="whitespace-pre-wrap leading-relaxed text-[var(--color-ink)]/90">{post.body}</p>
+                <dl className="mt-8 grid gap-4 border-t border-[var(--color-line)] pt-5 text-xs text-[var(--color-muted)] sm:grid-cols-2">
                     <div>
-                        <dt className="font-medium text-zinc-700">Processed at</dt>
-                        <dd>{post.processed_at ?? 'Waiting for queue worker…'}</dd>
+                        <dt className="font-medium text-[var(--color-ink)]">Processed at</dt>
+                        <dd className="mt-1 font-mono">{post.processed_at ?? 'Waiting for queue worker…'}</dd>
                     </div>
                     <div>
-                        <dt className="font-medium text-zinc-700">Updated</dt>
-                        <dd>{post.updated_at}</dd>
+                        <dt className="font-medium text-[var(--color-ink)]">Updated</dt>
+                        <dd className="mt-1 font-mono">{post.updated_at}</dd>
                     </div>
                 </dl>
             </article>

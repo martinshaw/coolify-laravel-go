@@ -1,6 +1,29 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+function NavLink({ href, children }: { href: string; children: ReactNode }) {
+    const url = usePage().url;
+    const active = href === '/' ? url === '/' : url === href || url.startsWith(`${href}/`);
+
+    return (
+        <Link
+            href={href}
+            className={[
+                'relative text-sm transition-colors',
+                active ? 'font-medium text-[var(--color-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-ink)]',
+            ].join(' ')}
+        >
+            {children}
+            <span
+                className={[
+                    'absolute -bottom-1 left-0 h-0.5 rounded-full bg-[var(--color-accent)] transition-all duration-200',
+                    active ? 'w-full opacity-100' : 'w-0 opacity-0',
+                ].join(' ')}
+            />
+        </Link>
+    );
+}
+
 export default function AppLayout({ children }: { children: ReactNode }) {
     const { name, flash } = usePage().props as {
         name?: string;
@@ -10,39 +33,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     };
 
     return (
-        <div className="min-h-screen bg-zinc-50 text-zinc-800">
-            <header className="border-b border-zinc-200 bg-white">
+        <div className="app-shell text-[var(--color-ink)]">
+            <header className="border-b border-[var(--color-line)]/80 bg-white/70 backdrop-blur-md">
                 <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4">
-                    <Link href="/" className="text-lg font-semibold tracking-tight text-zinc-900">
+                    <Link href="/" className="font-serif text-xl tracking-tight text-[var(--color-ink)]">
                         {name ?? 'Laravel for Go'}
+                        <span className="ml-2 align-middle text-[0.65rem] font-sans font-medium tracking-[0.14em] text-[var(--color-accent)] uppercase">
+                            beta
+                        </span>
                     </Link>
-                    <nav className="flex flex-wrap items-center gap-4 text-sm">
-                        <Link href="/" className="text-zinc-600 hover:text-zinc-900">
-                            Welcome
-                        </Link>
-                        <Link href="/posts" className="text-zinc-600 hover:text-zinc-900">
-                            Posts
-                        </Link>
-                        <Link href="/demos" className="text-zinc-600 hover:text-zinc-900">
-                            Demos
-                        </Link>
-                        <Link
-                            href="/posts/create"
-                            className="rounded-md bg-zinc-900 px-3 py-1.5 text-white hover:bg-zinc-800"
-                        >
+                    <nav className="flex flex-wrap items-center gap-5">
+                        <NavLink href="/">Welcome</NavLink>
+                        <NavLink href="/posts">Posts</NavLink>
+                        <NavLink href="/demos">Demos</NavLink>
+                        <Link href="/posts/create" className="btn-primary">
                             New post
                         </Link>
                     </nav>
                 </div>
             </header>
 
-            {flash?.toast ? (
-                <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-800">
-                    {flash.toast}
-                </div>
-            ) : null}
+            {flash?.toast ? <div className="notice-ok mx-auto mt-4 max-w-3xl px-4">{flash.toast}</div> : null}
 
-            <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
+            <main className="page-enter mx-auto max-w-3xl px-4 py-10">{children}</main>
         </div>
     );
 }
