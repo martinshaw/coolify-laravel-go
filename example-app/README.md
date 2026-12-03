@@ -86,19 +86,24 @@ Open `/demos/ssr`, hard-refresh, and View Source for the `ssr-marker-…` string
 | Schedule | `posts:stats` is scheduled hourly (`commands/schedule.go`); run `go run . schedule:list` / `schedule:run` as needed |
 | API smoke | `GET /api/version` returns JSON with the framework version |
 
-## Coolify process contract
+## Coolify / production process contract
 
-This repo does **not** ship a Coolify template (that lives in your other project). The template should provision roughly:
+Packaging lives in [`../coolify`](../coolify). This `example-app` is the **validation target** for that template inside the monorepo.
+
+**Hosting your own Laravel for Go site on Coolify:** copy `coolify/` into that site’s GitHub repo, set `APP_PATH=.`, and connect Coolify to **that** repo — see [Use with a separate GitHub repo](../coolify/README.md#use-with-a-separate-github-repo). Do not expect Coolify to read packaging from this monorepo while building another repository.
+
+**Deploying this demo from the monorepo:** Docker Compose → `/coolify/docker-compose.yml` with `APP_PATH=example-app` — see [Deploy this monorepo](../coolify/README.md#deploy-this-monorepo-example-app).
 
 | Process | Command / notes |
 | --- | --- |
-| Web | built `app` binary or `go run . serve` (health path `/up`) |
-| Queue worker | `app queue:work` (broadcasts are queued by default) |
-| Reverb (optional) | `app reverb:start` when `BROADCAST_CONNECTION=reverb` |
-| SSR (optional) | `node bootstrap/ssr/app.js` after `npm run build:ssr` |
-| Release | `app migrate` (and `npm run build` / `build:ssr`) |
+| Web | `./app serve` with `SERVER_HOST=0.0.0.0` (health path `/up`) |
+| Queue worker | `./app queue:work` (broadcasts are queued by default) |
+| Scheduler | `./app schedule:work` |
+| Reverb (optional) | `./app reverb:start` when `ENABLE_REVERB=true` / `BROADCAST_CONNECTION=reverb` |
+| SSR (optional) | `node bootstrap/ssr/app.js` after image build with `BUILD_SSR=true` |
+| Release | `./app migrate --force` (and `npm run build` / `build:ssr` in the image) |
 
-Required env names are listed in [`.env.example`](.env.example). Inject secrets in Coolify; do not bake them into the image or git.
+Required env names are listed in [`.env.example`](.env.example) and [`../coolify/env.example`](../coolify/env.example). Inject secrets in Coolify; do not bake them into the image or git.
 
 ## Tests
 
