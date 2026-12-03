@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 import laravel from '../../images/laravel.svg';
@@ -14,6 +15,15 @@ export default function Welcome({ laravelVersion }: Props) {
         <>
             <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
                 <Terrain />
+
+                <div className="absolute inset-x-0 top-6 z-10 flex justify-center">
+                    <Link
+                        href="/posts"
+                        className="rounded-md bg-zinc-900/80 px-3 py-1.5 text-sm text-white backdrop-blur hover:bg-zinc-900"
+                    >
+                        Open Posts demo
+                    </Link>
+                </div>
 
                 <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
                     <img

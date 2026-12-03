@@ -1,34 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel for Go example app
 
-## About Laravel
+Public Posts CRUD demo built on [Laravel for Go](https://laravel.com/go/docs) (beta) to validate a Coolify template and explore the framework: queues, broadcasting/WebSockets, Inertia navigation, optional SSR, events, listeners, and console commands.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+Docs used while building: https://laravel.com/go/docs#meet-laravel
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## Quick start (local)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Copy env and set secrets locally (never commit `.env`):
 
-## Learning Laravel
+   ```sh
+   cp .env.example .env
+   # set APP_KEY (laravel key:generate), DATABASE_URL, and optional Reverb values
+   ```
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+2. Install and migrate:
 
-## Code of Conduct
+   ```sh
+   go mod download
+   npm install
+   go run . migrate
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+3. Run the app (HTTP + queue worker + Vite):
 
-## Security Vulnerabilities
+   ```sh
+   npm run dev
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+4. Open `http://localhost:8000`, then **Posts**.
+
+### Optional realtime (Reverb)
+
+```ini
+BROADCAST_CONNECTION=reverb
+REVERB_APP_ID=...
+REVERB_APP_KEY=...
+REVERB_APP_SECRET=...
+```
+
+```sh
+go run . reverb:start
+```
+
+Keep `npm run dev` running so the queue worker can deliver broadcasts.
+
+### Optional Inertia SSR
+
+```ini
+INERTIA_SSR=true
+```
+
+```sh
+npm run build:ssr
+npm run ssr   # node bootstrap/ssr/app.js
+```
+
+## What to exercise (Coolify / manual checklist)
+
+| Capability | How to verify |
+| --- | --- |
+| Health | `GET /up` returns OK |
+| Inertia navigation | Welcome → Posts → Create → Show → Edit without full page reloads (`<Link>` / `<Form>`) |
+| CRUD + validation | Create/update/delete posts; empty create form shows field errors |
+| Events + listeners | Creating a post logs `post created` (listener `LogPostCreated`) |
+| Queues | New posts start with `processed_at` empty; after `queue:work`, Show/Index show **Processed by queue** |
+| Broadcasting / WS | With Reverb: open Posts in two tabs; create a post in one — the other gets Echo notice and live prop refresh |
+| Commands | `go run . posts:stats` prints `total` / `processed` / `pending` |
+| Schedule | `posts:stats` is scheduled hourly (`commands/schedule.go`); run `go run . schedule:list` / `schedule:run` as needed |
+| SSR | With `INERTIA_SSR=true` + SSR process, view source of `/posts` contains rendered markup (falls back to CSR if SSR is down) |
+| API smoke | `GET /api/version` returns JSON with the framework version |
+
+## Coolify process contract
+
+This repo does **not** ship a Coolify template (that lives in your other project). The template should provision roughly:
+
+| Process | Command / notes |
+| --- | --- |
+| Web | built `app` binary or `go run . serve` (health path `/up`) |
+| Queue worker | `app queue:work` (broadcasts are queued by default) |
+| Reverb (optional) | `app reverb:start` when `BROADCAST_CONNECTION=reverb` |
+| SSR (optional) | `node bootstrap/ssr/app.js` after `npm run build:ssr` |
+| Release | `app migrate` (and `npm run build` / `build:ssr`) |
+
+Required env names are listed in [`.env.example`](.env.example). Inject secrets in Coolify; do not bake them into the image or git.
+
+## Tests
+
+```sh
+go test ./...
+# or
+go test ./tests/feature -run Posts
+```
+
+Coverage includes Posts CRUD, validation, queue dispatch + `ProcessPost` job, `PostCreated` / `PostProcessed` events, the listener, and `posts:stats`.
+
+## Agent / Cursor helpers
+
+- [`AGENTS.md`](AGENTS.md) — project layout and conventions
+- [`.agents/skills/`](.agents/skills/) — task-specific skills (prefer these over guessing APIs)
+- [`.cursor/rules/`](.cursor/rules/) — lean always-on + glob rules
+- [`.cursorignore`](.cursorignore) / [`.cursorindexingignore`](.cursorindexingignore) — keep indexing cheap
+- [`PROMPT.md`](PROMPT.md) — original request that produced this demo
 
 ## License
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT — see [LICENSE.md](LICENSE.md).

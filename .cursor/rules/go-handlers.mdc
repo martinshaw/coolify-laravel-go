@@ -1,0 +1,13 @@
+---
+description: Go handlers, models, routes, and bootstrap conventions
+globs: handlers/**/*.go,models/**/*.go,routes/**/*.go,jobs/**/*.go,events/**/*.go,listeners/**/*.go,commands/**/*.go,bootstrap/**/*.go,database/**/*.go,tests/**/*.go
+alwaysApply: false
+---
+
+# Backend patterns
+
+- Typed input: `r.Validate[T]()`, query via `r.Query[T]()`, models via `model.FromRoute[T](r, "name")`.
+- Fail with `web.Fail(err)` / `web.Abort(status)`; redirect with `web.RedirectRoute`.
+- Pass `r` (context) into models/queries/jobs/events — not `time.Now()`; use `date.Now(ctx)`.
+- Match sibling files; avoid new abstraction layers unless needed immediately.
+- Feature tests in `tests/feature` with `tests.New(t)`, factories, and fakes (`queuetest`, `eventtest`).

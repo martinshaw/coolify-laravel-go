@@ -1,0 +1,13 @@
+---
+description: Lean Laravel for Go project guidance — prefer skills and installed docs
+alwaysApply: true
+---
+
+# Laravel for Go
+
+- Read `.agents/skills/` for the task area before coding. Locate version-matched docs with `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` — never invent APIs from Laravel PHP.
+- Prefer `AGENTS.md` over restating framework docs in chat.
+- Register jobs in `jobs.All`, listeners in `listeners.All`, commands in `commands.All`, migrations in `migrations.All`. Missing listeners fail silently; missing jobs error on dispatch.
+- Keep handlers resource-oriented (`Index`/`Show`/`Create`/`Store`/`Edit`/`Update`/`Destroy`). Extract sub-resource packages instead of custom verbs.
+- Never commit `.env`, secrets, `/app` binaries, or `node_modules`. Use `.env.example` placeholders only.
+- Verify with `go test ./...` (and targeted frontend checks when touching `resources/js`).
