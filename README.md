@@ -1,4 +1,4 @@
-# coolify-laravel-go
+# Coolify + Laravel for Go
 
 Monorepo for [Coolify](https://coolify.io) packaging + a demo [Laravel for Go](https://laravel.com/go/docs) app.
 
@@ -25,7 +25,7 @@ Short version:
 
 3. Ensure the app listens on all interfaces in production (`SERVER_HOST=0.0.0.0`) and trusts Coolify/Docker proxies in `bootstrap/app.go`.
 
-4. In Coolify, create a resource from **that** GitHub repository (not this monorepo):
+4. In Coolify, create a resource from **your** GitHub repository (not this monorepo):
    - Build strategy: **Docker Compose**
    - Base Directory: `/`
    - Compose file: `/coolify/docker-compose.yml`
@@ -44,6 +44,13 @@ To exercise the demo against Coolify using this repository:
 4. Deploy and hit `/up`, `/demos/*`, `/posts`
 
 Details, Reverb/SSR toggles, Dockerfile-only and split Compose: [`coolify/README.md`](coolify/README.md).
+
+## CI
+
+GitHub Actions [`.github/workflows/test.yml`](.github/workflows/test.yml) runs on pushes and PRs to `master`:
+
+- `example-app`: `go vet ./...` and `go test ./...` (Postgres service)
+- `example-app`: `npm ci` + `npm run types:check`
 
 ## Local development (example-app)
 
