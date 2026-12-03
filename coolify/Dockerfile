@@ -1,0 +1,114 @@
+# syntax=docker/dockerfile:1
+#
+# Production image for a Laravel for Go application (Coolify-friendly).
+# Build context: monorepo root. Default app path: example-app.
+#
+#   docker build -f coolify/Dockerfile --build-arg APP_PATH=example-app -t laravel-go .
+#
+# Runtime runs supervisord: web + queue + scheduler, with optional Reverb / Inertia SSR.
+
+ARG GO_VERSION=1.27
+ARG NODE_VERSION=22
+
+# -----------------------------------------------------------------------------
+# Frontend assets
+# -----------------------------------------------------------------------------
+FROM node:${NODE_VERSION}-bookworm AS assets
+
+ARG APP_PATH=example-app
+ARG BUILD_SSR=false
+ARG VITE_REVERB_APP_KEY=
+ARG VITE_REVERB_HOST=
+ARG VITE_REVERB_PORT=443
+ARG VITE_REVERB_SCHEME=https
+
+WORKDIR /src
+COPY ${APP_PATH}/package.json ${APP_PATH}/package-lock.json ./
+RUN npm ci
+
+COPY ${APP_PATH}/ ./
+
+ENV VITE_REVERB_APP_KEY=$VITE_REVERB_APP_KEY \
+    VITE_REVERB_HOST=$VITE_REVERB_HOST \
+    VITE_REVERB_PORT=$VITE_REVERB_PORT \
+    VITE_REVERB_SCHEME=$VITE_REVERB_SCHEME
+
+RUN if [ "$BUILD_SSR" = "true" ]; then npm run build:ssr; else npm run build; fi \
+    && mkdir -p bootstrap/ssr
+
+# -----------------------------------------------------------------------------
+# Go binary
+# -----------------------------------------------------------------------------
+FROM golang:${GO_VERSION}-bookworm AS binary
+
+ARG APP_PATH=example-app
+
+WORKDIR /src
+COPY ${APP_PATH}/go.mod ${APP_PATH}/go.sum ./
+RUN go mod download
+
+COPY ${APP_PATH}/ ./
+COPY --from=assets /src/public/build ./public/build
+# SSR bundle only exists when BUILD_SSR=true during the assets stage.
+RUN mkdir -p bootstrap/ssr
+COPY --from=assets /src/bootstrap/ssr/ ./bootstrap/ssr/
+
+ENV CGO_ENABLED=0
+RUN go build -trimpath -ldflags="-s -w" -o /out/app .
+
+# -----------------------------------------------------------------------------
+# Runtime
+# -----------------------------------------------------------------------------
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        supervisor \
+        tini \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY --from=binary /out/app /app/app
+COPY --from=binary /src/public /app/public
+COPY --from=binary /src/bootstrap/ssr/ /app/bootstrap/ssr/
+COPY --from=binary /src/storage /app/storage
+
+COPY coolify/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
+COPY coolify/supervisor/conf.d/ /etc/supervisor/conf.d/
+COPY coolify/supervisor/optional/ /opt/coolify/supervisor/optional/
+COPY coolify/scripts/start.sh /usr/local/bin/start-laravel-go
+
+RUN chmod +x /app/app /usr/local/bin/start-laravel-go \
+    && mkdir -p \
+        /app/storage/app/public \
+        /app/storage/app/private \
+        /app/storage/framework/sessions \
+        /app/storage/logs \
+        /var/log/supervisor \
+    && chmod -R 775 /app/storage
+
+ENV APP_BASE_PATH=/app \
+    APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    SERVER_HOST=0.0.0.0 \
+    SERVER_PORT=8000 \
+    REVERB_SERVER_HOST=0.0.0.0 \
+    REVERB_SERVER_PORT=8080 \
+    RUN_MIGRATIONS=true \
+    ENABLE_QUEUE=true \
+    ENABLE_SCHEDULER=true \
+    ENABLE_REVERB=false \
+    INERTIA_SSR=false \
+    BUILD_SSR=false
+
+EXPOSE 8000 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD curl -fsS "http://127.0.0.1:${SERVER_PORT:-8000}/up" || exit 1
+
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["start-laravel-go"]
