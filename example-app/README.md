@@ -113,7 +113,11 @@ go test ./...
 go test ./tests/feature -run Posts
 ```
 
+Needs a reachable Postgres (`DATABASE_URL`); feature tests use `RefreshDatabase` and create per-package test databases.
+
 Coverage includes Posts CRUD, validation, queue dispatch + `ProcessPost` / `CompleteQueueRun` jobs, demo Reverb pings, `PostCreated` / `PostProcessed` events, the listener, `posts:stats`, and the `/demos/*` pages.
+
+CI runs the same Go suite (plus `go vet` and `npm run types:check`) via [`.github/workflows/test.yml`](../.github/workflows/test.yml).
 
 ## Agent / Cursor helpers
 
