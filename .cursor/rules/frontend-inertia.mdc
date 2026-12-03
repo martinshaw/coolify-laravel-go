@@ -1,0 +1,12 @@
+---
+description: Inertia React frontend conventions
+globs: resources/js/**/*.{tsx,ts,css}
+alwaysApply: false
+---
+
+# Frontend patterns
+
+- Page path `Posts/Index` maps to `resources/js/pages/Posts/Index.tsx`.
+- Use Inertia `<Link>` for in-app navigation and `<Form>` for mutations (not raw forms).
+- Type page props to match Go `inertia.Props`. Keep shared layout thin.
+- After UI changes: `npm run types:check` (and `npm run build` when verifying production assets).

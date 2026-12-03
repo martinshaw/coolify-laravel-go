@@ -1,0 +1,14 @@
+node_modules/
+public/build/
+bootstrap/ssr/
+.vite/
+/app
+storage/framework/air/
+storage/framework/air-queue/
+package-lock.json
+go.sum
+*.webp
+*.png
+*.jpg
+*.ico
+*.wasm
