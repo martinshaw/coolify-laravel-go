@@ -4,8 +4,7 @@
 # Coolify: Base Directory = /
 # Docker Compose Location = /coolify/docker-compose.split.yml
 #
-# Separate GitHub app repo: copy coolify/ there, set APP_PATH to `.` in
-# x-app-build args, connect Coolify to that repo (see README.md).
+# Monorepo demo: set APP_PATH to example-app (see README).
 #
 # Domains:
 #   - Service `web`, port 8000
@@ -17,7 +16,7 @@ x-app-build: &app-build
   context: ..
   dockerfile: coolify/Dockerfile
   args:
-    APP_PATH: example-app
+    APP_PATH: .
     BUILD_SSR: ${BUILD_SSR:-false}
     VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-}
     VITE_REVERB_HOST: ${VITE_REVERB_HOST:-}

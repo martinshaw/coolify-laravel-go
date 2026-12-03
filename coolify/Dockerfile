@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1
 #
 # Production image for a Laravel for Go application (Coolify-friendly).
-# Build context: monorepo root. Default app path: example-app.
+# Build context: repository root. Default APP_PATH=. (app at repo root).
+# This monorepo's demo lives under example-app/ — pass APP_PATH=example-app.
 #
+#   docker build -f coolify/Dockerfile -t laravel-go .
 #   docker build -f coolify/Dockerfile --build-arg APP_PATH=example-app -t laravel-go .
 #
 # Runtime runs supervisord: web + queue + scheduler, with optional Reverb / Inertia SSR.
@@ -15,7 +17,7 @@ ARG NODE_VERSION=22
 # -----------------------------------------------------------------------------
 FROM node:${NODE_VERSION}-bookworm AS assets
 
-ARG APP_PATH=example-app
+ARG APP_PATH=.
 ARG BUILD_SSR=false
 ARG VITE_REVERB_APP_KEY=
 ARG VITE_REVERB_HOST=
@@ -41,7 +43,7 @@ RUN if [ "$BUILD_SSR" = "true" ]; then npm run build:ssr; else npm run build; fi
 # -----------------------------------------------------------------------------
 FROM golang:${GO_VERSION}-bookworm AS binary
 
-ARG APP_PATH=example-app
+ARG APP_PATH=.
 
 WORKDIR /src
 COPY ${APP_PATH}/go.mod ${APP_PATH}/go.sum ./
