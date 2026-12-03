@@ -1,0 +1,40 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Go build binary
+/app
+
+# Node / frontend
+/node_modules
+/.vite
+/public/build
+/public/hot
+/bootstrap/ssr
+
+# Air / local runtime
+/storage/framework/air
+/storage/framework/air-queue
+
+# Logs and caches
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test / coverage
+/coverage
+*.out
+*.test
+
+# OS / misc secrets
+*.pem
+*.key
+credentials.json
+auth.json
