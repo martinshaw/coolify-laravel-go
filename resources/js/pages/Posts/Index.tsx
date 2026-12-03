@@ -36,9 +36,16 @@ export default function Index({ posts }: Props) {
 
     return (
         <AppLayout>
+            <p className="mb-2 text-sm text-[var(--color-muted)]">
+                <Link href="/demos" className="hover:text-[var(--color-ink)]">
+                    Stack demos
+                </Link>
+                <span className="mx-2 opacity-50">/</span>
+                CRUD app
+            </p>
             <PageHeader
-                title="Posts"
-                description="CRUD demo with queues, events, and WebSocket broadcasts. Live props refresh when Reverb is running."
+                title="CRUD app"
+                description="Posts resource with queues, events, and WebSocket broadcasts. Live props refresh when Reverb is running."
                 action={
                     <Link href="/posts/create" className="btn-primary">
                         New post

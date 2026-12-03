@@ -16,16 +16,10 @@ export default function Welcome({ laravelVersion }: Props) {
             <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
                 <Terrain />
 
-                <div className="absolute inset-x-0 top-6 z-10 flex justify-center gap-3">
-                    <Link
-                        href="/posts"
-                        className="rounded-lg bg-zinc-900/85 px-3.5 py-1.5 text-sm text-white shadow-sm backdrop-blur transition hover:bg-zinc-900"
-                    >
-                        Posts
-                    </Link>
+                <div className="absolute inset-x-0 top-6 z-10 flex justify-center">
                     <Link
                         href="/demos"
-                        className="rounded-lg border border-white/40 bg-white/70 px-3.5 py-1.5 text-sm text-zinc-800 shadow-sm backdrop-blur transition hover:bg-white"
+                        className="rounded-lg bg-zinc-900/85 px-3.5 py-1.5 text-sm text-white shadow-sm backdrop-blur transition hover:bg-zinc-900"
                     >
                         Stack demos
                     </Link>

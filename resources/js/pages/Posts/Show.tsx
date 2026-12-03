@@ -20,8 +20,12 @@ export default function Show({ post }: Props) {
     return (
         <AppLayout>
             <p className="mb-2 text-sm text-[var(--color-muted)]">
+                <Link href="/demos" className="hover:text-[var(--color-ink)]">
+                    Stack demos
+                </Link>
+                <span className="mx-2 opacity-50">/</span>
                 <Link href="/posts" className="hover:text-[var(--color-ink)]">
-                    Posts
+                    CRUD app
                 </Link>
                 <span className="mx-2 opacity-50">/</span>
                 #{post.id}

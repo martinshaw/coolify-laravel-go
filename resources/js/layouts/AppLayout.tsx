@@ -1,9 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-function NavLink({ href, children }: { href: string; children: ReactNode }) {
+function NavLink({ href, children, match }: { href: string; children: ReactNode; match?: (url: string) => boolean }) {
     const url = usePage().url;
-    const active = href === '/' ? url === '/' : url === href || url.startsWith(`${href}/`);
+    const active = match
+        ? match(url)
+        : href === '/'
+          ? url === '/'
+          : url === href || url.startsWith(`${href}/`);
 
     return (
         <Link
@@ -44,11 +48,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     </Link>
                     <nav className="flex flex-wrap items-center gap-5">
                         <NavLink href="/">Welcome</NavLink>
-                        <NavLink href="/posts">Posts</NavLink>
-                        <NavLink href="/demos">Demos</NavLink>
-                        <Link href="/posts/create" className="btn-primary">
-                            New post
-                        </Link>
+                        <NavLink
+                            href="/demos"
+                            match={(url) => url === '/demos' || url.startsWith('/demos/') || url === '/posts' || url.startsWith('/posts/')}
+                        >
+                            Stack demos
+                        </NavLink>
                     </nav>
                 </div>
             </header>

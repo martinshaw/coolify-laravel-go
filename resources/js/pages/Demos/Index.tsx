@@ -5,20 +5,26 @@ import AppLayout from '../../layouts/AppLayout';
 
 const demos = [
     {
-        href: '/demos/ssr',
+        href: '/posts',
         kicker: '01',
+        title: 'CRUD app',
+        body: 'Posts resource with Inertia forms, validation, events, listeners, and a queued ProcessPost job.',
+    },
+    {
+        href: '/demos/ssr',
+        kicker: '02',
         title: 'Inertia SSR',
         body: 'See whether server-side rendering is enabled and prove HTML was rendered before hydration.',
     },
     {
         href: '/demos/reverb',
-        kicker: '02',
+        kicker: '03',
         title: 'Reverb / WebSockets',
         body: 'Broadcast a ping over a public channel and watch Echo receive it in real time.',
     },
     {
         href: '/demos/queue',
-        kicker: '03',
+        kicker: '04',
         title: 'Queue workers',
         body: 'Dispatch a job and watch status move from pending → running → completed.',
     },
@@ -29,7 +35,7 @@ export default function Index() {
         <AppLayout>
             <PageHeader
                 title="Stack demos"
-                description="Dedicated pages for validating SSR, Reverb, and queue workers — handy when proving a Coolify template."
+                description="Explore Laravel for Go pieces used to validate a Coolify template — CRUD, SSR, Reverb, and queues."
             />
 
             <ul className="panel divide-y divide-[var(--color-line)] overflow-hidden">

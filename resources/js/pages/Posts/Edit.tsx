@@ -17,6 +17,10 @@ export default function Edit({ post }: Props) {
     return (
         <AppLayout>
             <p className="mb-2 text-sm text-[var(--color-muted)]">
+                <Link href="/demos" className="hover:text-[var(--color-ink)]">
+                    Stack demos
+                </Link>
+                <span className="mx-2 opacity-50">/</span>
                 <Link href={`/posts/${post.id}`} className="hover:text-[var(--color-ink)]">
                     Post #{post.id}
                 </Link>

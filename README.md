@@ -27,12 +27,13 @@ Docs used while building: https://laravel.com/go/docs#meet-laravel
    npm run dev
    ```
 
-4. Open `http://localhost:8000`, then **Demos** or **Posts**.
+4. Open `http://localhost:8000`, then **Stack demos**.
 
 ### Dedicated stack demos
 
 | Demo | URL | What it proves |
 | --- | --- | --- |
+| CRUD app | `/posts` | Inertia CRUD, validation, events/listeners, queued `ProcessPost` |
 | SSR | `/demos/ssr` | `INERTIA_SSR` flag, SSR URL, unique marker for View Source checks |
 | Reverb | `/demos/reverb` | Broadcast ping on public `demo` channel; Echo receives `.demo.ping` |
 | Queue | `/demos/queue` | Dispatches `CompleteQueueRun`; status pending → running → completed (~2s) |
@@ -76,8 +77,8 @@ Open `/demos/ssr`, hard-refresh, and View Source for the `ssr-marker-…` string
 | Dedicated SSR demo | `/demos/ssr` — enable SSR process; marker present in View Source |
 | Dedicated Reverb demo | `/demos/reverb` — `laravel reverb:start` + broadcast ping appears live |
 | Dedicated queue demo | `/demos/queue` — dispatch run; status completes while worker is up |
-| Inertia navigation | Welcome → Posts / Demos without full page reloads (`<Link>` / `<Form>`) |
-| CRUD + validation | Create/update/delete posts; empty create form shows field errors |
+| Inertia navigation | Welcome → Stack demos → CRUD / SSR / Reverb / Queue without full page reloads |
+| CRUD + validation | Stack demos → CRUD app; create/update/delete posts; empty create form shows field errors |
 | Events + listeners | Creating a post logs `post created` (listener `LogPostCreated`) |
 | Queues (Posts) | New posts start with `processed_at` empty; after worker runs, Show/Index show **Processed by queue** |
 | Broadcasting (Posts) | With Reverb: two Posts tabs; create a post — live Echo notice + prop refresh |
