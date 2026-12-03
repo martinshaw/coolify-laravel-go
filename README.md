@@ -21,11 +21,9 @@ Short version:
    cp -R coolify /path/to/your-app/coolify
    ```
 
-2. In that repo, set `APP_PATH` to `.` in `coolify/docker-compose.yml` (and `docker-compose.split.yml` if you use it) — a normal Laravel for Go app has `go.mod` at the repo root, not under `example-app/`.
+2. In your app’s `bootstrap/app.go`, trust Coolify/Docker proxies ([why / what to paste](coolify/README.md#listening-and-proxies-behind-coolify)).
 
-3. Ensure the app listens on all interfaces in production (`SERVER_HOST=0.0.0.0`) and trusts Coolify/Docker proxies in `bootstrap/app.go`.
-
-4. In Coolify, create a resource from **your** GitHub repository (not this monorepo):
+3. In Coolify, create a resource from **your** GitHub repository (not this monorepo):
    - Build strategy: **Docker Compose**
    - Base Directory: `/`
    - Compose file: `/coolify/docker-compose.yml`
@@ -36,12 +34,11 @@ Env checklist: [`coolify/env.example`](coolify/env.example).
 
 ## Deploy *this* monorepo (template validation)
 
-To exercise the demo against Coolify using this repository:
-
-1. Git resource → this repo → **Docker Compose**
-2. Base Directory `/`, Compose file `/coolify/docker-compose.yml` (`APP_PATH` stays `example-app`)
-3. Set `APP_KEY`, domain → service `app` port `8000`
-4. Deploy and hit `/up`, `/demos/*`, `/posts`
+1. Set `APP_PATH: example-app` in `coolify/docker-compose.yml` (and `docker-compose.split.yml` if used).
+2. Git resource → this repo → **Docker Compose**
+3. Base Directory `/`, Compose file `/coolify/docker-compose.yml`
+4. Set `APP_KEY`, domain → service `app` port `8000`
+5. Deploy and hit `/up`, `/demos/*`, `/posts`
 
 Details, Reverb/SSR toggles, Dockerfile-only and split Compose: [`coolify/README.md`](coolify/README.md).
 

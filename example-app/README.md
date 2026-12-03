@@ -90,9 +90,9 @@ Open `/demos/ssr`, hard-refresh, and View Source for the `ssr-marker-…` string
 
 Packaging lives in [`../coolify`](../coolify). This `example-app` is the **validation target** for that template inside the monorepo.
 
-**Hosting your own Laravel for Go site on Coolify:** copy `coolify/` into that site’s GitHub repo, set `APP_PATH=.`, and connect Coolify to **that** repo — see [Use with a separate GitHub repo](../coolify/README.md#use-with-a-separate-github-repo). Do not expect Coolify to read packaging from this monorepo while building another repository.
+**Own site:** copy `coolify/` into your repo → [Use with a separate GitHub repo](../coolify/README.md#use-with-a-separate-github-repo).
 
-**Deploying this demo from the monorepo:** Docker Compose → `/coolify/docker-compose.yml` with `APP_PATH=example-app` — see [Deploy this monorepo](../coolify/README.md#deploy-this-monorepo-example-app).
+**This demo:** set `APP_PATH: example-app` → [Deploy this monorepo](../coolify/README.md#deploy-this-monorepo-example-app).
 
 | Process | Command / notes |
 | --- | --- |

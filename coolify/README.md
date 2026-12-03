@@ -37,107 +37,78 @@ Health check: `GET /up`.
 
 ## Use with a separate GitHub repo
 
-Coolify builds from the Git repository you connect. It does **not** pull `coolify/` from this monorepo automatically. Vend the template into your application repo, then create the Coolify resource from that repo’s URL.
-
 ### 1. Copy the template
 
 ```sh
-# from a clone of coolify-laravel-go
 cp -R coolify /path/to/your-laravel-go-repo/coolify
 cd /path/to/your-laravel-go-repo
-git add coolify
-git commit -m "Add Coolify Laravel for Go deploy packaging"
-git push
+git add coolify && git commit -m "Add Coolify Laravel for Go deploy packaging" && git push
 ```
 
-Your app repo should look roughly like:
+### 2. Prepare the application
 
-```text
-your-app/                 # Laravel for Go app at repo root
-  go.mod
-  package.json
-  main.go
-  bootstrap/
-  ...
-  coolify/                # copied from this monorepo
-    Dockerfile
-    docker-compose.yml
-    ...
+1. Add proxy trust in `bootstrap/app.go` — [Listening and proxies behind Coolify](#listening-and-proxies-behind-coolify).
+2. Generate an app key and keep it for Coolify (do not commit `.env`):
+
+   ```sh
+   go run . key:generate --show
+   ```
+
+### 3. Create the Coolify application from *your* repo
+
+1. Coolify → **New Resource → Resource from a Git repository** → **your** app repo.
+2. Build strategy: **Docker Compose**.
+3. **Base Directory**: `/`
+4. **Docker Compose Location**: `/coolify/docker-compose.yml`
+5. Set env from [`env.example`](env.example) — at least `APP_KEY` (and `APP_URL` if not using `SERVICE_URL_APP_8000`).
+6. **Domains**: service **`app`**, port **`8000`** (Reverb: second domain on **`8080`**).
+7. Deploy.
+
+## Listening and proxies behind Coolify
+
+Two separate networking concerns often get mixed together. Only one of them is a change you make in application code when using this template.
+
+### Bind address (`SERVER_HOST`) — already handled
+
+Laravel for Go’s HTTP server defaults to listening on loopback (`127.0.0.1`). Inside a Docker container that means **only processes in that container** can connect. Coolify’s reverse proxy runs in another container, so it would get a bad gateway.
+
+This template already sets:
+
+```ini
+SERVER_HOST=0.0.0.0
+SERVER_PORT=8000
 ```
 
-### 2. Point the build at the repo root
+in the Dockerfile and Compose files so the app accepts connections on all interfaces inside the container. **You do not need to set `SERVER_HOST` in the Coolify UI** when deploying with this packaging, unless you intentionally override it.
 
-This monorepo sets `APP_PATH: example-app` because the demo is nested. A typical site has the app at `.`.
+### Trusted proxies (`m.Proxies`) — you add this in Go
 
-In `coolify/docker-compose.yml` (and `docker-compose.split.yml` if you use it), change:
+Coolify terminates HTTPS and forwards HTTP to your app with `X-Forwarded-*` headers (original scheme, client IP, etc.). Laravel for Go **ignores** those headers unless the request came through a proxy you list — otherwise any client could spoof them.
 
-```yaml
-build:
-  context: ..
-  dockerfile: coolify/Dockerfile
-  args:
-    APP_PATH: .          # was example-app
-```
+If you skip this:
 
-Optional: change the Dockerfile default as well:
+- Generated URLs / redirects may stay on `http://` (mixed content, wrong links)
+- `r.IP()` may show the proxy’s address instead of the visitor’s
 
-```dockerfile
-ARG APP_PATH=.
-```
-
-Keep `context: ..` while Compose lives under `coolify/` — Coolify Base Directory `/` resolves the Compose file at `/coolify/docker-compose.yml`, and `context: ..` is the repository root.
-
-### 3. Prepare the application
-
-| Requirement | Why |
-| --- | --- |
-| `SERVER_HOST=0.0.0.0` in production | Container must accept proxy traffic (default bind is loopback) |
-| Trust proxy CIDRs in `bootstrap/app.go` (`m.Proxies`) | Correct HTTPS URLs and client IPs behind Coolify |
-| Health route `/up` | Coolify / Compose health checks (Laravel for Go default) |
-| Secrets only in Coolify | Use [`env.example`](env.example); never commit `.env` |
-
-Example proxy trust (Docker / Coolify networks):
+**What to do:** in your app’s `bootstrap/app.go`, inside the `Middleware` function, set Docker/Coolify private networks:
 
 ```go
 m.Proxies = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"}
 ```
 
-Generate an app key locally and paste it into Coolify:
-
-```sh
-go run . key:generate --show
-# or, after a local build: ./app key:generate --show
-```
-
-### 4. Create the Coolify application from *your* repo
-
-1. Coolify → **New Resource → Resource from a Git repository**.
-2. Select **your** application’s GitHub repo (not `coolify-laravel-go`).
-3. Build strategy: **Docker Compose**.
-4. **Base Directory**: `/`
-5. **Docker Compose Location**: `/coolify/docker-compose.yml`
-6. Environment Variables — start from [`env.example`](env.example); set at least `APP_KEY` and `APP_URL` (or rely on `SERVICE_URL_APP_8000`).
-7. **Domains**: service **`app`**, internal port **`8000`**. For Reverb, a second domain on port **`8080`**.
-8. Deploy.
-
-You do not need this monorepo connected in Coolify for production sites.
-
-### 5. Optional layout: flat files at repo root
-
-If you prefer no `coolify/` subdirectory, move `Dockerfile`, Compose files, `supervisor/`, and `scripts/` to the repo root, set Compose `context: .` and `dockerfile: Dockerfile`, and point Coolify’s Dockerfile/Compose paths at `/`. Behavior is the same.
+`example-app` already includes this. Copy the same into a standalone Laravel for Go site before deploying behind Coolify.
 
 ---
 
 ## Deploy this monorepo (`example-app`)
 
-Use this path only to validate the template against the bundled demo.
-
-1. Coolify → Git resource → **this** `coolify-laravel-go` repository.
-2. Build strategy: **Docker Compose**.
-3. **Base Directory**: `/`
-4. **Docker Compose Location**: `/coolify/docker-compose.yml` (leave `APP_PATH: example-app`).
-5. Set `APP_KEY`, domain → service **`app`** port **`8000`**.
-6. Deploy and use the [verification checklist](#verification-checklist-example-app).
+1. Set `APP_PATH: example-app` in `coolify/docker-compose.yml` (and `docker-compose.split.yml` / Dockerfile build args if used).
+2. Coolify → Git resource → **this** `coolify-laravel-go` repository.
+3. Build strategy: **Docker Compose**.
+4. **Base Directory**: `/`
+5. **Docker Compose Location**: `/coolify/docker-compose.yml`
+6. Set `APP_KEY`, domain → service **`app`** port **`8000`**.
+7. Deploy — [verification checklist](#verification-checklist-example-app).
 
 ---
 
@@ -201,7 +172,7 @@ Use this when Postgres and Redis are **separate Coolify resources** (same patter
 2. **Base Directory**: `/`
 3. **Dockerfile Location**: `/coolify/Dockerfile`
 4. **Ports Exposes**: `8000` (add `8080` when Reverb is enabled)
-5. Build args: `APP_PATH=.` (or `example-app` in this monorepo), plus `BUILD_SSR` / `VITE_REVERB_*` as needed
+5. Build args as needed: `BUILD_SSR`, `VITE_REVERB_*` (and `APP_PATH=example-app` only for this monorepo)
 6. Environment (minimum):
 
 ```bash
@@ -240,29 +211,19 @@ INERTIA_SSR_URL=http://ssr:13714
 BUILD_SSR=true
 ```
 
-Remember to set `APP_PATH: .` in the split file when using a standalone app repo.
-
 ## Local image smoke test
 
-From the **monorepo** root:
+Standalone app repo (after copying `coolify/`):
 
 ```sh
-docker build -f coolify/Dockerfile \
-  --build-arg APP_PATH=example-app \
-  --build-arg BUILD_SSR=false \
-  -t coolify-laravel-go:local .
-
+docker build -f coolify/Dockerfile --build-arg BUILD_SSR=false -t my-laravel-go:local .
 docker compose -f coolify/docker-compose.yml up --build
 ```
 
-From a **standalone app** repo (after copying `coolify/` and setting `APP_PATH=.`):
+This monorepo:
 
 ```sh
-docker build -f coolify/Dockerfile \
-  --build-arg APP_PATH=. \
-  --build-arg BUILD_SSR=false \
-  -t my-laravel-go:local .
-
+docker build -f coolify/Dockerfile --build-arg APP_PATH=example-app --build-arg BUILD_SSR=false -t coolify-laravel-go:local .
 docker compose -f coolify/docker-compose.yml up --build
 ```
 
