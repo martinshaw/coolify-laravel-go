@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import { useEchoPublic } from '@laravel/echo-react';
+import { useConnectionStatus, useEchoPublic } from '@laravel/echo-react';
 import { useState } from 'react';
 
 import PageHeader from '../../components/PageHeader';
@@ -19,7 +19,8 @@ type PingPayload = {
 
 export default function Reverb({ broadcastConnection, reverbURL, reverbAppID, reverbKeyConfigured }: Props) {
     const [pings, setPings] = useState<PingPayload[]>([]);
-    const [status, setStatus] = useState('Listening on public channel demo for .demo.ping');
+    const [status, setStatus] = useState('Waiting for Echo to connect…');
+    const connectionStatus = useConnectionStatus();
 
     useEchoPublic<PingPayload>('demo', '.demo.ping', (event) => {
         setPings((current) => [event, ...current].slice(0, 20));
@@ -58,7 +59,9 @@ export default function Reverb({ broadcastConnection, reverbURL, reverbAppID, re
                 </div>
             </dl>
 
-            <p className="notice-live mb-5">{status}</p>
+            <p className="notice-live mb-5">
+                Echo: <strong>{connectionStatus}</strong> · {status}
+            </p>
 
             <Form action="/demos/reverb/pings" method="post" className="panel mb-6 space-y-3 p-5">
                 {({ errors, processing }) => (
