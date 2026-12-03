@@ -1,0 +1,10 @@
+---
+description: Release tags must match the Laravel for Go module version
+alwaysApply: true
+---
+
+# Release tags ↔ Laravel for Go version
+
+- GitHub release tags for this repo must match the `go.laravel.com` version used by the demo app in `example-app/go.mod` (e.g. `v0.1.1`).
+- When bumping Laravel for Go, update `example-app/go.mod` / `go.sum` first, then tag/release with that same version string.
+- Do not invent independent semver for the Coolify packaging that diverges from the framework version the template targets.
