@@ -16,12 +16,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     <Link href="/" className="text-lg font-semibold tracking-tight text-zinc-900">
                         {name ?? 'Laravel for Go'}
                     </Link>
-                    <nav className="flex items-center gap-4 text-sm">
+                    <nav className="flex flex-wrap items-center gap-4 text-sm">
                         <Link href="/" className="text-zinc-600 hover:text-zinc-900">
                             Welcome
                         </Link>
                         <Link href="/posts" className="text-zinc-600 hover:text-zinc-900">
                             Posts
+                        </Link>
+                        <Link href="/demos" className="text-zinc-600 hover:text-zinc-900">
+                            Demos
                         </Link>
                         <Link
                             href="/posts/create"

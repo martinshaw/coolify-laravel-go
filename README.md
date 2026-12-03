@@ -27,7 +27,17 @@ Docs used while building: https://laravel.com/go/docs#meet-laravel
    npm run dev
    ```
 
-4. Open `http://localhost:8000`, then **Posts**.
+4. Open `http://localhost:8000`, then **Demos** or **Posts**.
+
+### Dedicated stack demos
+
+| Demo | URL | What it proves |
+| --- | --- | --- |
+| SSR | `/demos/ssr` | `INERTIA_SSR` flag, SSR URL, unique marker for View Source checks |
+| Reverb | `/demos/reverb` | Broadcast ping on public `demo` channel; Echo receives `.demo.ping` |
+| Queue | `/demos/queue` | Dispatches `CompleteQueueRun`; status pending → running → completed (~2s) |
+
+Hub page: `/demos`.
 
 ### Optional realtime (Reverb)
 
@@ -40,9 +50,10 @@ REVERB_APP_SECRET=...
 
 ```sh
 go run . reverb:start
+# or: laravel reverb:start
 ```
 
-Keep `npm run dev` running so the queue worker can deliver broadcasts.
+Keep `laravel dev` / `npm run dev` running so the **queue worker** can deliver broadcasts. Then open `/demos/reverb` (two tabs) and click **Broadcast ping**.
 
 ### Optional Inertia SSR
 
@@ -55,19 +66,23 @@ npm run build:ssr
 npm run ssr   # node bootstrap/ssr/app.js
 ```
 
+Open `/demos/ssr`, hard-refresh, and View Source for the `ssr-marker-…` string in the HTML.
+
 ## What to exercise (Coolify / manual checklist)
 
 | Capability | How to verify |
 | --- | --- |
 | Health | `GET /up` returns OK |
-| Inertia navigation | Welcome → Posts → Create → Show → Edit without full page reloads (`<Link>` / `<Form>`) |
+| Dedicated SSR demo | `/demos/ssr` — enable SSR process; marker present in View Source |
+| Dedicated Reverb demo | `/demos/reverb` — `laravel reverb:start` + broadcast ping appears live |
+| Dedicated queue demo | `/demos/queue` — dispatch run; status completes while worker is up |
+| Inertia navigation | Welcome → Posts / Demos without full page reloads (`<Link>` / `<Form>`) |
 | CRUD + validation | Create/update/delete posts; empty create form shows field errors |
 | Events + listeners | Creating a post logs `post created` (listener `LogPostCreated`) |
-| Queues | New posts start with `processed_at` empty; after `queue:work`, Show/Index show **Processed by queue** |
-| Broadcasting / WS | With Reverb: open Posts in two tabs; create a post in one — the other gets Echo notice and live prop refresh |
+| Queues (Posts) | New posts start with `processed_at` empty; after worker runs, Show/Index show **Processed by queue** |
+| Broadcasting (Posts) | With Reverb: two Posts tabs; create a post — live Echo notice + prop refresh |
 | Commands | `go run . posts:stats` prints `total` / `processed` / `pending` |
 | Schedule | `posts:stats` is scheduled hourly (`commands/schedule.go`); run `go run . schedule:list` / `schedule:run` as needed |
-| SSR | With `INERTIA_SSR=true` + SSR process, view source of `/posts` contains rendered markup (falls back to CSR if SSR is down) |
 | API smoke | `GET /api/version` returns JSON with the framework version |
 
 ## Coolify process contract
@@ -92,7 +107,7 @@ go test ./...
 go test ./tests/feature -run Posts
 ```
 
-Coverage includes Posts CRUD, validation, queue dispatch + `ProcessPost` job, `PostCreated` / `PostProcessed` events, the listener, and `posts:stats`.
+Coverage includes Posts CRUD, validation, queue dispatch + `ProcessPost` / `CompleteQueueRun` jobs, demo Reverb pings, `PostCreated` / `PostProcessed` events, the listener, `posts:stats`, and the `/demos/*` pages.
 
 ## Agent / Cursor helpers
 
