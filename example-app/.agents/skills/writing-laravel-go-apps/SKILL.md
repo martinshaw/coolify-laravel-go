@@ -1,9 +1,9 @@
 ---
 name: writing-laravel-go-apps
-description: Builds and refactors Laravel for Go application code using the installed framework's Markdown documentation, resource-oriented handlers, and idiomatic Laravel for Go patterns. Use when adding features, routes, handlers, models, migrations, validation, jobs, mail, events, scheduling, or any backend application code.
+description: Builds and refactors Laravel Go application code using the installed framework's Markdown documentation, resource-oriented handlers, and idiomatic Laravel Go patterns. Use when adding features, routes, handlers, models, migrations, validation, jobs, mail, events, scheduling, or any backend application code.
 ---
 
-# Writing Laravel for Go Applications
+# Writing Laravel Go Applications
 
 ## 1. Consult the Installed Framework Docs
 

@@ -29,7 +29,7 @@ export default function Welcome({ laravelVersion }: Props) {
                     <img
                         src={laravel}
                         alt="Laravel"
-                        title={`Laravel for Go v${laravelVersion}`}
+                        title={`Laravel Go v${laravelVersion}`}
                         className="h-6 w-auto opacity-65"
                     />
                     <a

@@ -1,6 +1,6 @@
 # example-app
 
-Laravel for Go demo app inside the `coolify-laravel-go` monorepo. Public Posts/Stack demos built on [Laravel for Go](https://laravel.com/go/docs) (beta) to validate a Coolify template and explore the framework: queues, broadcasting/WebSockets, Inertia navigation, optional SSR, events, listeners, and console commands.
+Laravel Go demo app inside the `coolify-laravel-go` monorepo. Public Posts/Stack demos built on [Laravel Go](https://laravel.com/go/docs) (beta) to validate a Coolify template and explore the framework: queues, broadcasting/WebSockets, Inertia navigation, optional SSR, events, listeners, and console commands.
 
 Docs used while building: https://laravel.com/go/docs#meet-laravel
 
