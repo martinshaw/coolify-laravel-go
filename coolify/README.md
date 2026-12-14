@@ -1,12 +1,12 @@
-# Coolify + Laravel for Go
+# Coolify + Laravel Go
 
-Deploy packaging for [Laravel for Go](https://laravel.com/go/docs) on [Coolify](https://coolify.io), inspired by Coolify’s [Laravel (PHP) guide](https://coolify.io/docs/applications/framework-examples/php/laravel).
+Deploy packaging for [Laravel Go](https://laravel.com/go/docs) on [Coolify](https://coolify.io), inspired by Coolify’s [Laravel (PHP) guide](https://coolify.io/docs/applications/framework-examples/php/laravel).
 
-This directory is a **reusable template**. Copy it into any Laravel for Go GitHub repo and point Coolify at **that** repo. The demo that validates the template lives in [`../example-app`](../example-app) inside this monorepo.
+This directory is a **reusable template**. Copy it into any Laravel Go GitHub repo and point Coolify at **that** repo. The demo that validates the template lives in [`../example-app`](../example-app) inside this monorepo.
 
 | You want to… | Do this |
 | --- | --- |
-| Host your own Laravel for Go site | [Use with a separate GitHub repo](#use-with-a-separate-github-repo) |
+| Host your own Laravel Go site | [Use with a separate GitHub repo](#use-with-a-separate-github-repo) |
 | Validate packaging via `example-app` | [Deploy this monorepo](#deploy-this-monorepo-example-app) |
 
 ## What you get
@@ -42,7 +42,7 @@ Health check: `GET /up`.
 ```sh
 cp -R coolify /path/to/your-laravel-go-repo/coolify
 cd /path/to/your-laravel-go-repo
-git add coolify && git commit -m "Add Coolify Laravel for Go deploy packaging" && git push
+git add coolify && git commit -m "Add Coolify Laravel Go deploy packaging" && git push
 ```
 
 ### 2. Prepare the application
@@ -70,7 +70,7 @@ Two separate networking concerns often get mixed together. Only one of them is a
 
 ### Bind address (`SERVER_HOST`) — already handled
 
-Laravel for Go’s HTTP server defaults to listening on loopback (`127.0.0.1`). Inside a Docker container that means **only processes in that container** can connect. Coolify’s reverse proxy runs in another container, so it would get a bad gateway.
+Laravel Go’s HTTP server defaults to listening on loopback (`127.0.0.1`). Inside a Docker container that means **only processes in that container** can connect. Coolify’s reverse proxy runs in another container, so it would get a bad gateway.
 
 This template already sets:
 
@@ -83,7 +83,7 @@ in the Dockerfile and Compose files so the app accepts connections on all interf
 
 ### Trusted proxies (`m.Proxies`) — you add this in Go
 
-Coolify terminates HTTPS and forwards HTTP to your app with `X-Forwarded-*` headers (original scheme, client IP, etc.). Laravel for Go **ignores** those headers unless the request came through a proxy you list — otherwise any client could spoof them.
+Coolify terminates HTTPS and forwards HTTP to your app with `X-Forwarded-*` headers (original scheme, client IP, etc.). Laravel Go **ignores** those headers unless the request came through a proxy you list — otherwise any client could spoof them.
 
 If you skip this:
 
@@ -96,7 +96,7 @@ If you skip this:
 m.Proxies = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"}
 ```
 
-`example-app` already includes this. Copy the same into a standalone Laravel for Go site before deploying behind Coolify.
+`example-app` already includes this. Copy the same into a standalone Laravel Go site before deploying behind Coolify.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: queues-and-workflows
-description: Builds queued jobs, durable workflows, events, listeners, scheduled tasks, and background work in Laravel for Go. Use when adding jobs, workflows, events, listeners, or scheduled tasks.
+description: Builds queued jobs, durable workflows, events, listeners, scheduled tasks, and background work in Laravel Go. Use when adding jobs, workflows, events, listeners, or scheduled tasks.
 ---
 
 # Queues, Workflows, Events & Scheduling
@@ -16,7 +16,7 @@ Consult the installed framework docs (locate via `.agents/skills/writing-laravel
 
 ## Critical Footguns & Conventions
 
-- Laravel for Go does not auto-discover files—every job must be listed in `jobs.All`, every workflow in `workflows.All` (and wired into `bootstrap.Options`), every listener in `listeners.All`, and every command in `commands.All`. Forgetting to register a listener silently does nothing.
+- Laravel Go does not auto-discover files—every job must be listed in `jobs.All`, every workflow in `workflows.All` (and wired into `bootstrap.Options`), every listener in `listeners.All`, and every command in `commands.All`. Forgetting to register a listener silently does nothing.
 - Generate jobs with `laravel make:job ProcessPodcast` (which adds the job to `jobs.All`). A job is a struct with exported data fields and a `Handle(ctx context.Context) error` method.
 - Tag model fields on a job with `queue:"model"` to store only the model's ID and re-fetch fresh data when the worker runs; otherwise carry plain JSON-serializable values or IDs (never database connections or `*web.Request`).
 - When using database-backed queues or workflows, register `queue.CreateTables` or `workflow.CreateTables` in `database/migrations/migrations.go` (new applications do not include workflow tables by default).

@@ -1,9 +1,9 @@
 ---
 name: testing-laravel-go-apps
-description: Writes straightforward, high-signal tests for Laravel for Go applications using HTTP feature tests, subsystem fakes, and direct tests for jobs, listeners, and scheduled logic. Use when adding or updating tests under tests/.
+description: Writes straightforward, high-signal tests for Laravel Go applications using HTTP feature tests, subsystem fakes, and direct tests for jobs, listeners, and scheduled logic. Use when adding or updating tests under tests/.
 ---
 
-# Testing Laravel for Go Applications
+# Testing Laravel Go Applications
 
 Consult `<docs>/testing.md` (found via `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh`) and the `# Testing` section of any subsystem guide (`queues.md`, `mail.md`, `events.md`, `notifications.md`, `http-client.md`, `filesystem.md`) for exact assertion methods.
 

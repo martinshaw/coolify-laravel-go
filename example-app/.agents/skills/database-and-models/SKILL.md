@@ -1,6 +1,6 @@
 ---
 name: database-and-models
-description: Builds models, relationships, queries, migrations, schema changes, and factories in Laravel for Go. Use when creating or modifying models under models/, writing migrations under database/migrations/, querying the database, or defining factories.
+description: Builds models, relationships, queries, migrations, schema changes, and factories in Laravel Go. Use when creating or modifying models under models/, writing migrations under database/migrations/, querying the database, or defining factories.
 ---
 
 # Database, Models & Migrations
@@ -13,7 +13,7 @@ Consult the installed framework docs (locate via `.agents/skills/writing-laravel
 - Keep each model, its model-specific enums, and its authorization abilities together in `models/<model>.go` (unless the project already uses a separate `policies/` package), ordered top-down as model, then policy functions. Keep model factories in `database/factories/`.
 - Pass a `context.Context` (`r` from handlers, `ctx` from jobs/actions, `client.Context()` from tests) to `model.Create`, `model.Save`, `model.Delete`, and to the methods that run a `model.Query[T]()` (such as `Get`). `model.Query[T]()` takes no context. Pass the request to `model.FromRoute[T]`—for example `model.FromRoute[models.Post](r, "post")` in a handler.
 - Declare relationships with `model` struct tags (`model:"belongs_to"`, `model:"has_many"`, `model:"has_one"`, `model:"belongs_to_many"`) and `json:"...,omitzero"` so unloaded relationships are omitted from JSON.
-- Relationships are never lazy-loaded in Laravel for Go. Eager load what you need with `.With("user", "comments")`, or query them explicitly with `model.Related`.
+- Relationships are never lazy-loaded in Laravel Go. Eager load what you need with `.With("user", "comments")`, or query them explicitly with `model.Related`.
 - Use `WithCount` instead of loading full relationships just to count them, chunk large datasets rather than loading everything into memory, and pair pagination with a deterministic `OrderBy` (adding a unique tie-breaker like `id` when order matters).
 - Never interpolate untrusted input into raw SQL; bind parameters and allow-list any user-chosen sort columns.
 

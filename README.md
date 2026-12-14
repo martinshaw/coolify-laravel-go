@@ -1,17 +1,17 @@
-# Coolify + Laravel for Go
+# Coolify + Laravel Go
 
-Monorepo for [Coolify](https://coolify.io) packaging + a demo [Laravel for Go](https://laravel.com/go/docs) app.
+Monorepo for [Coolify](https://coolify.io) packaging + a demo [Laravel Go](https://laravel.com/go/docs) app.
 
 | Path | Purpose |
 | --- | --- |
-| [`coolify/`](coolify/) | **Reusable** Docker / Compose / supervisord template to host any Laravel for Go site on Coolify |
+| [`coolify/`](coolify/) | **Reusable** Docker / Compose / supervisord template to host any Laravel Go site on Coolify |
 | [`example-app/`](example-app/) | Demo app used to develop and validate that template |
 
-**Releases:** tags match the targeted Laravel for Go module version in `example-app/go.mod` (currently `v0.3.0`).
+**Releases:** tags match the targeted Laravel Go module version in `example-app/go.mod` (currently `v0.3.0`).
 
 Coolify should usually point at **your application’s GitHub repo** (after you copy `coolify/` into it), not at this monorepo. Use this repo to try the stack and to copy the template from.
 
-## Use `coolify/` on a separate Laravel for Go repo
+## Use `coolify/` on a separate Laravel Go repo
 
 Full steps: **[`coolify/README.md`](coolify/README.md#use-with-a-separate-github-repo)**.
 
